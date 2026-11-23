@@ -39,8 +39,17 @@ public class WheelTest extends OpMode {
         //  touchSen = hardwareMap.get(TouchSensor.class, "TouchSen");
         //  color = hardwareMap.get(ColorSensor.class, "Color");
         // distance = hardwareMap.get(DistanceSensor.class, "distance");
+
+
+
         GP1 = new GamepadEx(gamepad1);
         GP1.readButtons();
+
+        FrontLeft.setDirection(DcMotor.Direction.REVERSE);
+        // FrontRight.setDirection(DcMotor.Direction.REVERSE);
+        BackLeft.setDirection(DcMotor.Direction.REVERSE);
+        BackRight.setDirection(DcMotor.Direction.REVERSE);
+
     }
 
     @Override
