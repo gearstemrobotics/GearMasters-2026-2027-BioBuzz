@@ -12,11 +12,16 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DistanceSensor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.TouchSensor;
+import com.qualcomm.robotcore.hardware.CRServo;
+
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 @TeleOp()
 public class motorTest extends OpMode {
+
+    private CRServo feed1;
+    private CRServo feed2;
 
     private DcMotor Shooter1;
     private DcMotor Intake;
@@ -37,6 +42,9 @@ public class motorTest extends OpMode {
 
     @Override
     public void init() {
+        feed1 = hardwareMap.get(CRServo.class, "feed1");
+        feed2 = hardwareMap.get(CRServo.class, "feed2");
+
         Shooter1 = hardwareMap.get(DcMotor.class, "Shooter1");
         Intake = hardwareMap.get(DcMotor.class, "Intake");
         PassThrough = hardwareMap.get(DcMotor.class,"PassThrough");
@@ -56,10 +64,12 @@ public class motorTest extends OpMode {
 
 
 
-        FrontLeft.setDirection(DcMotor.Direction.REVERSE);
-        // FrontRight.setDirection(DcMotor.Direction.REVERSE);
-        BackLeft.setDirection(DcMotor.Direction.REVERSE);
+
+        //FrontLeft.setDirection(DcMotor.Direction.REVERSE);
+        FrontRight.setDirection(DcMotor.Direction.REVERSE);
+        // BackLeft.setDirection(DcMotor.Direction.REVERSE);
         BackRight.setDirection(DcMotor.Direction.REVERSE);
+
     }
 
     @Override
@@ -67,10 +77,13 @@ public class motorTest extends OpMode {
         GP1.readButtons();
         GP2.readButtons();
 
-        PassThrough.setPower(GP2.getRightY());
+        PassThrough.setPower(GP1.getRightY());
+        feed1.setPower(GP1.getLeftY());
+        //feed1.setPower(-GP1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER));
+       // feed2.setPower(-GP1.getRightY());
 
         Intake.setPower(GP1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER));
-        Intake.setPower(-GP1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER));
+        //Intake.setPower(-GP1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER));
 
         if(GP1.wasJustPressed(GamepadKeys.Button.DPAD_UP))
         {
@@ -112,7 +125,7 @@ public class motorTest extends OpMode {
 
             double pivot = GP2.getRightX();
             double horizontal = GP2.getLeftX();
-            double vertical = -GP2.getLeftY();
+            double vertical = GP2.getLeftY();
 
             if (GP2.getButton(GamepadKeys.Button.LEFT_BUMPER))
             {
