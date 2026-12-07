@@ -11,6 +11,7 @@ import com.qualcomm.robotcore.hardware.ColorSensor;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DistanceSensor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.TouchSensor;
 import com.qualcomm.robotcore.hardware.CRServo;
 
@@ -20,7 +21,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 @TeleOp()
 public class motorTest extends OpMode {
 
-    private CRServo feed1;
+    private Servo feed1;
     private CRServo feed2;
 
     private DcMotor Shooter1;
@@ -42,7 +43,7 @@ public class motorTest extends OpMode {
 
     @Override
     public void init() {
-        feed1 = hardwareMap.get(CRServo.class, "feed1");
+        feed1 = hardwareMap.get(Servo.class, "feed1");
         feed2 = hardwareMap.get(CRServo.class, "feed2");
 
         Shooter1 = hardwareMap.get(DcMotor.class, "Shooter1");
@@ -78,7 +79,15 @@ public class motorTest extends OpMode {
         GP2.readButtons();
 
         PassThrough.setPower(GP1.getRightY());
-        feed1.setPower(GP1.getLeftY());
+        if(GP1.wasJustPressed(GamepadKeys.Button.X))
+        {
+            feed1.setPosition(1);
+        }
+
+        if(GP1.wasJustPressed(GamepadKeys.Button.Y))
+        {
+            feed1.setPosition(0);
+        }
         //feed1.setPower(-GP1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER));
        // feed2.setPower(-GP1.getRightY());
 
