@@ -19,6 +19,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 public class BasicMotorTest extends OpMode {
 
     private DcMotor Shooter1;
+    private DcMotor Shooter2;
     private DcMotor Intake;
     double shooterSpeed = 0.5;
     boolean shooterOn = false;
@@ -31,7 +32,8 @@ public class BasicMotorTest extends OpMode {
     @Override
     public void init() {
         Shooter1 = hardwareMap.get(DcMotor.class, "Shooter1");
-        Intake = hardwareMap.get(DcMotor.class, "Intake");
+        Shooter2 = hardwareMap.get(DcMotor.class, "Shooter2");
+       // Intake = hardwareMap.get(DcMotor.class, "Intake");
         //  touchSen = hardwareMap.get(TouchSensor.class, "TouchSen");
         //  color = hardwareMap.get(ColorSensor.class, "Color");
         // distance = hardwareMap.get(DistanceSensor.class, "distance");
@@ -43,7 +45,7 @@ public class BasicMotorTest extends OpMode {
     public void loop() {
         GP1.readButtons();
         Shooter1.setPower(GP1.getLeftY());
-        Intake.setPower(GP1.getRightY());
+        Shooter2.setPower(GP1.getRightY());
 
     }
 }

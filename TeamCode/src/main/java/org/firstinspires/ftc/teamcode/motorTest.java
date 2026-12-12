@@ -6,6 +6,8 @@ import com.arcrobotics.ftclib.gamepad.GamepadKeys;
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.ColorSensor;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -21,10 +23,20 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 @TeleOp()
 public class motorTest extends OpMode {
 
+    private boolean shootMode = false;
+    private double TargetTarget = 0.0;
+    private boolean onOff = false;
     private Servo feed1;
+
+    private Servo ramp;
     private CRServo feed2;
 
-    private DcMotor Shooter1;
+
+    private double TargetVelocity = 1000.0;
+    private static final double margin = 20.0;
+    private DcMotorEx Shooter1;
+    private DcMotorEx Shooter2;
+
     private DcMotor Intake;
 
     private DcMotor PassThrough;
@@ -44,9 +56,12 @@ public class motorTest extends OpMode {
     @Override
     public void init() {
         feed1 = hardwareMap.get(Servo.class, "feed1");
+        ramp = hardwareMap.get(Servo.class, "ramp");
         feed2 = hardwareMap.get(CRServo.class, "feed2");
 
-        Shooter1 = hardwareMap.get(DcMotor.class, "Shooter1");
+        Shooter1 = hardwareMap.get(DcMotorEx.class, "Shooter1");
+        Shooter2 = hardwareMap.get(DcMotorEx.class, "Shooter2");
+
         Intake = hardwareMap.get(DcMotor.class, "Intake");
         PassThrough = hardwareMap.get(DcMotor.class,"PassThrough");
 
@@ -64,7 +79,30 @@ public class motorTest extends OpMode {
         GP2.readButtons();
 
 
+        Shooter1.setDirection(DcMotorSimple.Direction.REVERSE);
+        Shooter1.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        Shooter2.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
+//1940
+        //f = 16.89 == 32767/MaxV
+        //p = 1.689 = 0.1*f
+        //i = 0.1689 = 0.1*p
+        //d start at 0
+
+        //D dampens the movement
+
+        //settles below increase F
+        //slow to recover increase p
+        //ociliats lower p and i
+        //
+
+        //2060
+        //f 15.906
+        // p 1.590
+        // i 0.159
+
+        //Shooter1.setVelocityPIDFCoefficients(1.090, 0.0, 0.0, 10.906);
+        Shooter1.setVelocityPIDFCoefficients(1.590, 0.159, 0.0, 15.906);
 
         //FrontLeft.setDirection(DcMotor.Direction.REVERSE);
         FrontRight.setDirection(DcMotor.Direction.REVERSE);
@@ -78,7 +116,36 @@ public class motorTest extends OpMode {
         GP1.readButtons();
         GP2.readButtons();
 
-        PassThrough.setPower(GP1.getRightY());
+        if(GP1.wasJustPressed(GamepadKeys.Button.B))
+        {
+            if(onOff)
+            {
+                onOff = false;
+            }
+            else
+            {
+                onOff = true;
+            }
+        }
+
+        if(GP1.isDown(GamepadKeys.Button.A))
+        {
+            shootMode = true;
+        }
+        else
+        {
+            shootMode = false;
+        }
+
+        if(GP1.wasJustReleased(GamepadKeys.Button.A))
+        {
+            feed1.setPosition(0);
+        }
+
+
+
+
+       // PassThrough.setPower(GP1.getRightY());
         if(GP1.wasJustPressed(GamepadKeys.Button.X))
         {
             feed1.setPosition(1);
@@ -88,12 +155,27 @@ public class motorTest extends OpMode {
         {
             feed1.setPosition(0);
         }
+
+
+
+        if(GP1.wasJustPressed(GamepadKeys.Button.RIGHT_BUMPER))
+        {
+            ramp.setPosition(1);
+        }
+
+        if(GP1.wasJustPressed(GamepadKeys.Button.LEFT_BUMPER))
+        {
+            ramp.setPosition(0);
+        }
         //feed1.setPower(-GP1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER));
        // feed2.setPower(-GP1.getRightY());
 
         Intake.setPower(GP1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER));
+        PassThrough.setPower(GP1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER));
         //Intake.setPower(-GP1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER));
 
+
+        /*
         if(GP1.wasJustPressed(GamepadKeys.Button.DPAD_UP))
         {
             shooterSpeed += 0.01;
@@ -130,7 +212,39 @@ public class motorTest extends OpMode {
             shooterSpeed = -shooterSpeed;
         }
 
+         */
+        if(onOff){
+            Shooter1.setVelocity(TargetVelocity);
+            Shooter2.setVelocity(TargetVelocity);
 
+        }
+        else
+        {
+            Shooter1.setVelocity(0);
+            Shooter2.setVelocity(0);
+           // Shooter1.setVelocity(TargetVelocity);
+           // Shooter2.setVelocity(TargetVelocity);
+
+        }
+
+
+
+        double currentVelocity = Shooter1.getVelocity();
+        boolean inGoodRange = Math.abs(TargetVelocity - currentVelocity) <= margin;
+
+        PassThrough.setPower(GP1.getRightY());
+       // Shooter1.setPower(GP1.getLeftY());
+       // Shooter2.setPower(GP1.getRightX());
+
+        if(GP1.wasJustPressed(GamepadKeys.Button.DPAD_UP))
+        {
+            TargetVelocity += 10;
+        }
+
+        if(GP1.wasJustPressed(GamepadKeys.Button.DPAD_DOWN))
+        {
+            TargetVelocity -= 10;
+        }
 
             double pivot = GP2.getRightX();
             double horizontal = GP2.getLeftX();
@@ -160,15 +274,30 @@ public class motorTest extends OpMode {
 
 
 
+        if (shootMode)
+        {
+            feed1.setPosition(1);
+            if(inGoodRange)
+            {
+
+                PassThrough.setPower(-1);
+
+            }
+        }
 
 
 
-            // Arm.setPower(power);
+
+
+        // Arm.setPower(power);
         // telemetry.addData("power1", power);
         // telemetry.addData("Touched", touchSen.getValue());
         //telemetry.addData("Red", color.red());
         //telemetry.addData("Green", color.green());
-        telemetry.addData("speed", shooterSpeed);
+        telemetry.addData("current velocity: ", currentVelocity);
+        telemetry.addData("in good range: ", inGoodRange);
+        telemetry.addData("velocity target: ", TargetVelocity);
+        //telemetry.addData("speed", shooterSpeed);
         //telemetry.addData("Distance", distance.getDistance(DistanceUnit.CM));
     }
 }
