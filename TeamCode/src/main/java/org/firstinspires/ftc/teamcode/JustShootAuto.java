@@ -105,10 +105,10 @@ public class JustShootAuto extends LinearOpMode {
                 stopWatch.reset();
                 while(stopWatch.seconds() < 5)
                 {
-                    FrontLeft.setPower(0.5);
-                    FrontRight.setPower(0.5);
-                    BackRight.setPower(0.5);
-                    BackLeft.setPower(0.5);
+                    FrontLeft.setPower(-0.5);
+                    FrontRight.setPower(-0.5);
+                    BackRight.setPower(-0.5);
+                    BackLeft.setPower(-0.5);
                 }
                 requestOpModeStop();
 

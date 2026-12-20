@@ -102,8 +102,11 @@ public class motorTest extends OpMode {
         // i 0.159
 
         //Shooter1.setVelocityPIDFCoefficients(1.090, 0.0, 0.0, 10.906);
-        Shooter1.setVelocityPIDFCoefficients(1.590, 0.159, 0.0, 15.906);
-
+        Shooter1.setVelocityPIDFCoefficients(15.906, 3.906, 0.0, 1.906);
+        //15 3 1
+        //11 2 1
+        //10 3 5
+        // 8 3 7
         //FrontLeft.setDirection(DcMotor.Direction.REVERSE);
         FrontRight.setDirection(DcMotor.Direction.REVERSE);
         // BackLeft.setDirection(DcMotor.Direction.REVERSE);
@@ -250,15 +253,15 @@ public class motorTest extends OpMode {
             double horizontal = GP2.getLeftX();
             double vertical = GP2.getLeftY();
 
-            if (GP2.getButton(GamepadKeys.Button.LEFT_BUMPER))
+            if (GP2.isDown(GamepadKeys.Button.RIGHT_STICK_BUTTON))
             {
                 FrontRight.setPower((-pivot + (vertical - horizontal)) * 0.5);
                 BackRight.setPower((-pivot + vertical + horizontal) * 0.5);
                 FrontLeft.setPower((pivot + vertical + horizontal) * 0.5);
                 BackLeft.setPower((pivot + (vertical - horizontal)) * 0.5);
             }
-            else if (GP2.getButton(GamepadKeys.Button.RIGHT_BUMPER))
-            {
+            else if (GP2.isDown(GamepadKeys.Button.LEFT_STICK_BUTTON))
+             {
                 FrontRight.setPower((-pivot + (vertical - horizontal)) * 0.25);
                 BackRight.setPower((-pivot + vertical + horizontal) * 0.25);
                 FrontLeft.setPower((pivot + vertical + horizontal) * 0.25);
@@ -271,6 +274,24 @@ public class motorTest extends OpMode {
                 FrontLeft.setPower((pivot + vertical + horizontal) * 1);
                 BackLeft.setPower((pivot + (vertical - horizontal)) * 1);
             }
+
+        if(GP2.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0)
+
+        {
+            FrontRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+            FrontLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+            BackRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+            BackLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+
+        }
+        else
+        {
+            FrontRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+            FrontLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+            BackRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+            BackLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+
+        }
 
 
 
